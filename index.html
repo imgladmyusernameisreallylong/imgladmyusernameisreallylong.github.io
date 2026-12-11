@@ -9,8 +9,8 @@
 <meta name="description" content="CaddyDot is a smart light for your disc golf disc: it glows after dark, measures every throw, and helps you find a disc that lands out of sight.">
 <link rel="icon" type="image/png" href="assets/app_icon.png">
 <link rel="preload" href="assets/saira-semibold-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
-<script src="assets/demo.js?v=2" defer></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script src="assets/demo.js?v=3" defer></script>
 </head>
 <body>
 <header>
@@ -76,13 +76,31 @@
     <h2>Throw a virtual disc.</h2>
     <p class="lede">Set up your shot and let it fly. This is how the app shows a throw.</p>
 
-    <div class="d-controls">
-      <div class="d-seg" role="group" aria-label="Shot">
-        <button type="button" data-shot="bh" aria-pressed="true">Backhand</button>
-        <button type="button" data-shot="fh" aria-pressed="false">Forehand</button>
+    <div class="d-picks">
+      <div class="d-seg" role="group" aria-label="Throwing hand" data-seg="hand">
+        <button type="button" value="right" aria-pressed="true">Right hand</button>
+        <button type="button" value="left" aria-pressed="false">Left hand</button>
       </div>
+      <div class="d-seg" role="group" aria-label="Shot" data-seg="shot">
+        <button type="button" value="bh" aria-pressed="true">Backhand</button>
+        <button type="button" value="fh" aria-pressed="false">Forehand</button>
+      </div>
+      <div class="d-seg" role="group" aria-label="Disc type" data-seg="disc">
+        <button type="button" value="driver" aria-pressed="true">Driver</button>
+        <button type="button" value="midrange" aria-pressed="false">Midrange</button>
+        <button type="button" value="putter" aria-pressed="false">Putter</button>
+      </div>
+      <div class="d-seg" role="group" aria-label="Disc stability" data-seg="stability">
+        <button type="button" value="over" aria-pressed="false">Overstable</button>
+        <button type="button" value="neutral" aria-pressed="true">Neutral</button>
+        <button type="button" value="under" aria-pressed="false">Understable</button>
+      </div>
+    </div>
+    <div class="d-controls">
       <label>Power <output id="d-power-v"></output>
         <input id="d-power" type="range" min="35" max="70" value="55"></label>
+      <label>Spin <output id="d-spin-v"></output>
+        <input id="d-spin" type="range" min="300" max="1500" step="25" value="900"></label>
       <label>Angle <output id="d-hyzer-v"></output>
         <input id="d-hyzer" type="range" min="-20" max="30" value="5"></label>
       <label>Launch <output id="d-launch-v"></output>
@@ -95,7 +113,7 @@
         <div class="d-hero">
           <span>Distance</span>
           <b data-stat="dist">—</b>
-          <small data-stat="shot">Backhand</small>
+          <small data-stat="shot">Right-hand backhand</small>
         </div>
         <dl class="d-tiles">
           <div><dt>Spin</dt><dd data-stat="spin">—</dd></div>

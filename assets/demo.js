@@ -7,18 +7,38 @@
 
   var FT = 3.28084, MPH = 0.44704, D2R = Math.PI / 180;
 
+  // ---- model
+  // A spinning plate: lift and drag from the angle of attack, and a pitching moment that the
+  // spin turns into roll (precession). The moment is nose-down while the disc is fast and its
+  // angle of attack small (the turn) and nose-up as it slows and the angle grows (the fade);
+  // more spin, less of both. Coefficients are tuned to land near typical distances for each
+  // type, not measured on any disc.
+  var DISCS = {
+    driver:   { d: 0.211, CL0: 0.12, CLa: 0.95, CD0: 0.034, CDa: 1.2, CM0: -0.0065, CMa: 0.45 },
+    midrange: { d: 0.215, CL0: 0.15, CLa: 1.05, CD0: 0.050, CDa: 1.3, CM0: -0.005, CMa: 0.38 },
+    putter:   { d: 0.212, CL0: 0.18, CLa: 1.15, CD0: 0.066, CDa: 1.4, CM0: -0.0025, CMa: 0.32 }
+  };
+  // Overstable turns less and fades harder, understable the reverse.
+  var STABILITY = { over: 0.005, neutral: 0, under: -0.005 };
+
   function simulate(o) {
-    var m = 0.175, A = 0.0568, rho = 1.225, g = 9.81, dt = 0.01;
-    var s = o.forehand ? -1 : 1;
-    var th = o.launch * D2R, nose = o.nose * D2R, b = o.hyzer * D2R, t = 0;
+    var disc = DISCS[o.disc], m = 0.172, rho = 1.225, g = 9.81, dt = 0.01;
+    var r = disc.d / 2, A = Math.PI * r * r, I = 0.75 * m * r * r; // rim-heavy, so nearer a ring than a plate
+    var cm0 = disc.CM0 + STABILITY[o.stability], w = o.spin * Math.PI / 30, bmax = 80 * D2R;
+    // b is hyzer in the thrower's own sense; s is the side it pulls to: left for a right-hand
+    // backhand, mirrored by a forehand or a left hand. The same nose-up moment fades every
+    // throw toward its own side, since their spins are mirrored too.
+    var s = (o.forehand ? -1 : 1) * (o.lefty ? -1 : 1);
+    var th = o.launch * D2R, pitch = th + o.nose * D2R, b = o.hyzer * D2R, t = 0;
     var p = [0, 0, 1.5], v = [o.speed * Math.cos(th), 0, o.speed * Math.sin(th)];
     var pts = [];
-    while (t < 9) {
+    while (t < 12) {
       var sp = Math.hypot(v[0], v[1], v[2]);
       pts.push({ x: p[0], y: p[1], z: p[2], v: sp, t: t });
       var u = [v[0] / sp, v[1] / sp, v[2] / sp];
-      var a = nose + th - Math.asin(u[2]);
-      var CL = 0.08 + 1.5 * a, CD = 0.05 + 1.6 * (a + 0.07) * (a + 0.07);
+      var a = pitch - Math.asin(u[2]); // the disc holds its pitch, so the angle grows as it falls
+      var CL = disc.CL0 + disc.CLa * a, CD = disc.CD0 + disc.CDa * a * a;
+      var CM = cm0 + disc.CMa * a * Math.abs(a);
       var up = [-u[2] * u[0], -u[2] * u[1], 1 - u[2] * u[2]], n = Math.hypot(up[0], up[1], up[2]);
       var side = [-u[1], u[0], 0], k = Math.hypot(side[0], side[1]) || 1;
       var q = 0.5 * rho * A * sp * sp;
@@ -28,14 +48,14 @@
       }
       for (i = 0; i < 3; i++) p[i] += v[i] * dt;
       t += dt;
-      b += dt * 0.045 * (17 - sp); // turns while fast, fades as it slows
+      b = Math.max(-bmax, Math.min(bmax, b + q * disc.d * CM / (I * w) * dt));
       if (p[2] <= 0) { p[2] = 0; break; }
     }
     var flight = t, land = pts.length;
     var hs = Math.hypot(v[0], v[1]), vx = v[0], vy = v[1];
     while (hs > 0.3) {
       pts.push({ x: p[0], y: p[1], z: 0, v: hs, t: t, ground: true });
-      var nh = Math.max(0, hs - 0.105);
+      var nh = Math.max(0, hs - 0.21); // ~0.7 g of grass
       vx *= nh / hs; vy *= nh / hs; hs = nh;
       p[0] += vx * 0.03; p[1] += vy * 0.03; t += 0.03;
     }
@@ -45,21 +65,26 @@
 
   // ---- controls
   var $ = function (sel) { return root.querySelector(sel); };
-  var inputs = { power: $('#d-power'), hyzer: $('#d-hyzer'), launch: $('#d-launch') };
-  var shotBtns = root.querySelectorAll('[data-shot]');
-  var forehand = false;
+  var inputs = { power: $('#d-power'), spin: $('#d-spin'), hyzer: $('#d-hyzer'), launch: $('#d-launch') };
   function out(id, txt) { $('#' + id).textContent = txt; }
   function syncLabels() {
     out('d-power-v', inputs.power.value + ' mph');
+    out('d-spin-v', inputs.spin.value + ' RPM');
     var h = +inputs.hyzer.value;
     out('d-hyzer-v', h === 0 ? 'Flat' : Math.abs(h) + '° ' + (h > 0 ? 'hyzer' : 'anhyzer'));
     out('d-launch-v', inputs.launch.value + '°');
   }
   Object.keys(inputs).forEach(function (k) { inputs[k].addEventListener('input', syncLabels); });
-  shotBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      forehand = btn.dataset.shot === 'fh';
-      shotBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+  // segmented choices: hand, shot, disc, stability
+  var pick = {};
+  root.querySelectorAll('.d-seg').forEach(function (seg) {
+    var btns = seg.querySelectorAll('button');
+    btns.forEach(function (btn) {
+      if (btn.getAttribute('aria-pressed') === 'true') pick[seg.dataset.seg] = btn.value;
+      btn.addEventListener('click', function () {
+        pick[seg.dataset.seg] = btn.value;
+        btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      });
     });
   });
 
@@ -75,7 +100,7 @@
     stats.hyzer.textContent = Math.abs(o.hyzer) + '° ' + (o.hyzer >= 0 ? 'hyzer' : 'anhyzer');
     stats.nose.textContent = (o.nose > 0 ? '+' : '') + o.nose.toFixed(1) + '°';
     stats.wobble.textContent = o.wobble.toFixed(1) + '°';
-    stats.shot.textContent = o.forehand ? 'Forehand' : 'Backhand';
+    stats.shot.textContent = (o.lefty ? 'Left-hand ' : 'Right-hand ') + (o.forehand ? 'forehand' : 'backhand');
   }
   function clearStats() {
     Object.keys(stats).forEach(function (k) { if (k !== 'shot') stats[k].textContent = '—'; });
@@ -96,9 +121,10 @@
   function hex(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
 
   function project(x, y, z) {
-    // world: x downrange, y left, z up. Camera behind and above the tee.
+    // world: x downrange, y left, z up. Camera behind and above the tee, so +y must land on
+    // the screen's left: drawn the other way round, every throw is its own mirror image.
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    var X = x * sy + y * cy, D = x * cy - y * sy;
+    var X = x * sy - y * cy, D = x * cy + y * sy;
     return [X, -(z * cp + D * sp)];
   }
 
@@ -129,7 +155,7 @@
     for (gx = 0; gx <= reach; gx += step) {
       var a = P(gx, -half, 0), b = P(gx, half, 0);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-      if (gx > 0) ctx.fillText(Math.round(gx * FT) + ' ft', b[0] + 4, b[1] + 4);
+      if (gx > 0) ctx.fillText(Math.round(gx * FT) + ' ft', a[0] + 4, a[1] + 4);
     }
     for (gy = -Math.floor(half / step) * step; gy <= half; gy += step) {
       a = P(0, gy, 0); b = P(reach, gy, 0);
@@ -165,13 +191,16 @@
   function doThrow() {
     var o = {
       speed: +inputs.power.value * MPH,
+      spin: +inputs.spin.value,
       hyzer: +inputs.hyzer.value,
       launch: +inputs.launch.value,
-      forehand: forehand,
+      lefty: pick.hand === 'left',
+      forehand: pick.shot === 'fh',
+      disc: pick.disc,
+      stability: pick.stability,
       nose: Math.round((Math.random() * 4 - 3) * 10) / 10,
       wobble: 1.5 + Math.random() * 4
     };
-    o.spin = (forehand ? 12.5 : 14) * +inputs.power.value * (0.95 + Math.random() * 0.1);
     run = simulate(o);
     clearStats();
     cancelAnimationFrame(raf);
