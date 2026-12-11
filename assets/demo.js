@@ -18,13 +18,16 @@
   // The driver's coefficients are our own, tuned so typical releases land near typical real
   // distances and hang times. Too much lift at a flat release climbed too high and floated;
   // too nose-down a moment turned every throw over past 60 mph. The midrange and putter are
-  // the driver with fixed offsets - more drag for a shorter carry, and a more nose-down
-  // moment, so speed overpowers them sooner - chosen, not measured.
+  // the driver with offsets, chosen, not measured: more drag for a shorter carry, a gentler
+  // fade at the end, and a speed rating. Faster than its rating a disc takes extra turn in
+  // proportion, easing as it slows, so a putter thrown hard turns over whatever its
+  // stability - an overstable one about straight at 65 mph and turning at 75.
   var AERO = { CL0: 0.067, CLa: 2.8, CD0: 0.042, CDa: 2.3, CDmin: -1 * D2R, CM0: -0.012, CMa: 0.31 };
+  var OVERSPEED = 0.03; // nose-down moment per rating's worth of speed past it
   var DISCS = {
-    driver:   { CD: 0,     CM: 0 },
-    midrange: { CD: 0.025, CM: -0.004 },
-    putter:   { CD: 0.05,  CM: -0.008 }
+    driver:   { CD: 0,     fade: 1,   rated: 0 },
+    midrange: { CD: 0.025, fade: 0.9, rated: 50 * MPH },
+    putter:   { CD: 0.05,  fade: 0.8, rated: 40 * MPH }
   };
   // Overstable turns less and fades harder, understable the reverse.
   var STABILITY = { over: 0.003, neutral: 0, under: -0.009 };
@@ -36,7 +39,7 @@
   function simulate(o) {
     var disc = DISCS[o.disc], m = 0.172, rho = 1.225, g = 9.81, dt = 0.01, d = 0.211;
     var S = Math.PI * d * d / 4, Iz = 0.67 * m * d * d / 4; // rim-heavy, so nearer a ring than a plate
-    var cd0 = AERO.CD0 + disc.CD, cm0 = AERO.CM0 + disc.CM + STABILITY[o.stability];
+    var cd0 = AERO.CD0 + disc.CD, cm0 = AERO.CM0 + STABILITY[o.stability], cma = AERO.CMa * disc.fade;
     // s is the side a throw fades to: left for a right-hand backhand, which spins clockwise
     // seen from above, mirrored by a forehand or a left hand, whose spins are mirrored too.
     var s = (o.forehand ? -1 : 1) * (o.lefty ? -1 : 1), w = -s * o.spin * Math.PI / 30;
@@ -53,7 +56,7 @@
       var a = -Math.asin(Math.max(-1, Math.min(1, nu))); // positive with the air under the disc
       var CL = Math.max(-0.6, Math.min(1.6, AERO.CL0 + AERO.CLa * a)); // stalls past ~25°
       var CD = cd0 + AERO.CDa * (a - AERO.CDmin) * (a - AERO.CDmin);
-      var CM = cm0 + AERO.CMa * a;
+      var CM = cm0 + cma * a - (disc.rated ? OVERSPEED * Math.max(0, sp / disc.rated - 1) : 0);
       var lift = unit([n[0] - nu * u[0], n[1] - nu * u[1], n[2] - nu * u[2]]);
       var q = 0.5 * rho * S * sp * sp;
       for (var i = 0; i < 3; i++) v[i] += ((q * CL * lift[i] - q * CD * u[i]) / m - (i === 2 ? g : 0)) * dt;
