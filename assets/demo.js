@@ -23,11 +23,11 @@
   // proportion, easing as it slows, so a putter thrown hard turns over whatever its
   // stability - an overstable one about straight at 65 mph and turning at 75.
   var AERO = { CL0: 0.067, CLa: 2.8, CD0: 0.042, CDa: 2.3, CDmin: -1 * D2R, CM0: -0.012, CMa: 0.31 };
-  var OVERSPEED = 0.03; // nose-down moment per rating's worth of speed past it
+  var OVERSPEED = 0.015; // nose-down moment per rating's worth of speed past it
   var DISCS = {
     driver:   { CD: 0,     fade: 1,   rated: 0 },
-    midrange: { CD: 0.025, fade: 0.9, rated: 50 * MPH },
-    putter:   { CD: 0.05,  fade: 0.8, rated: 40 * MPH }
+    midrange: { CD: 0.025, fade: 0.85, rated: 50 * MPH },
+    putter:   { CD: 0.05,  fade: 0.7, rated: 40 * MPH }
   };
   // Stability is two numbers, as on a disc: the turn early (a nose-down moment while fast) and
   // the fade late. Overstable turns less and fades harder, understable the reverse; with the
