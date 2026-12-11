@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>CaddyDot</title>
 <meta name="description" content="CaddyDot is a smart light for your disc golf disc: it glows after dark, measures every throw, and helps you find a disc that lands out of sight.">
 <link rel="icon" type="image/png" href="assets/app_icon.png">
 <link rel="preload" href="assets/saira-semibold-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="assets/demo.js" defer></script>
 </head>
 <body>
 <header>
@@ -68,6 +69,54 @@
           and speed. Easy to read on a watch.</p>
       </div>
     </div>
+  </section>
+
+  <section class="block wrap" id="demo">
+    <p class="eyebrow">Try it</p>
+    <h2>Throw a virtual disc.</h2>
+    <p class="lede">Set up your shot and let it fly. This is how the app shows a throw.</p>
+
+    <div class="d-controls">
+      <div class="d-seg" role="group" aria-label="Shot">
+        <button type="button" data-shot="bh" aria-pressed="true">Backhand</button>
+        <button type="button" data-shot="fh" aria-pressed="false">Forehand</button>
+      </div>
+      <label>Power <output id="d-power-v"></output>
+        <input id="d-power" type="range" min="35" max="70" value="55"></label>
+      <label>Angle <output id="d-hyzer-v"></output>
+        <input id="d-hyzer" type="range" min="-20" max="30" value="5"></label>
+      <label>Launch <output id="d-launch-v"></output>
+        <input id="d-launch" type="range" min="2" max="20" value="9"></label>
+      <button type="button" id="d-throw" class="d-throw">Throw</button>
+    </div>
+
+    <div class="d-grid">
+      <div class="d-app">
+        <div class="d-hero">
+          <span>Distance</span>
+          <b data-stat="dist">—</b>
+          <small data-stat="shot">Backhand</small>
+        </div>
+        <dl class="d-tiles">
+          <div><dt>Spin</dt><dd data-stat="spin">—</dd></div>
+          <div><dt>Release speed</dt><dd data-stat="speed">—</dd></div>
+          <div><dt>Flight time</dt><dd data-stat="time">—</dd></div>
+          <div><dt>Launch angle</dt><dd data-stat="launch">—</dd></div>
+          <div><dt>Hyzer</dt><dd data-stat="hyzer">—</dd></div>
+          <div><dt>Nose angle</dt><dd data-stat="nose">—</dd></div>
+          <div><dt>Wobble</dt><dd data-stat="wobble">—</dd></div>
+        </dl>
+      </div>
+      <div class="d-chart">
+        <canvas aria-label="3D flight path of the simulated throw, colored by speed"></canvas>
+        <div class="d-chart-bar">
+          <span>Drag to turn</span>
+          <span class="d-legend">Slow <i></i> Fast</span>
+          <button type="button" id="d-reset">Reset view</button>
+        </div>
+      </div>
+    </div>
+    <p class="d-note">Simulated throw for illustration. Your disc measures the real thing.</p>
   </section>
 
   <section class="block wrap">
@@ -132,10 +181,26 @@
 
   <section class="block wrap">
     <p class="eyebrow">CaddyDot charger</p>
-    <h2>Charge, glow, find.</h2>
-    <p class="lede">The charger keeps your disc topped up, lights glow discs with its UV light,
-      and joins Find My Disc to show how far away your disc is. It's all managed from the same
-      app.</p>
+    <h2>One charger. Three jobs.</h2>
+    <p class="lede">More than a place to park your disc. The CaddyDot charger runs on its own
+      battery, so it goes where you go: in your bag, in your pocket or on your wrist.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Charge</h3>
+        <p>Set the disc on its pins to top it up. The app shows its charging status, and
+          can even bring back a disc whose battery ran completely flat.</p>
+      </div>
+      <div class="feature">
+        <h3>Glow</h3>
+        <p>A built-in UV light charges up glow-in-the-dark discs. Set its strength from the
+          app.</p>
+      </div>
+      <div class="feature">
+        <h3>Find</h3>
+        <p>Carry it while you search and it measures how far away your disc is, using
+          Bluetooth Channel Sounding. Find My Disc shows the distance right on your phone.</p>
+      </div>
+    </div>
   </section>
 
   <section class="block wrap">
