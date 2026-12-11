@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="assets/app_icon.png">
 <link rel="preload" href="assets/saira-semibold-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=4">
-<script src="assets/demo.js?v=3" defer></script>
+<script src="assets/demo.js?v=4" defer></script>
 </head>
 <body>
 <header>
@@ -98,13 +98,13 @@
     </div>
     <div class="d-controls">
       <label>Power <output id="d-power-v"></output>
-        <input id="d-power" type="range" min="35" max="70" value="55"></label>
+        <input id="d-power" type="range" min="35" max="75" value="55"></label>
       <label>Spin <output id="d-spin-v"></output>
-        <input id="d-spin" type="range" min="300" max="1500" step="25" value="900"></label>
+        <input id="d-spin" type="range" min="400" max="1600" step="25" value="1200"></label>
       <label>Angle <output id="d-hyzer-v"></output>
-        <input id="d-hyzer" type="range" min="-20" max="30" value="5"></label>
+        <input id="d-hyzer" type="range" min="-20" max="30" value="8"></label>
       <label>Launch <output id="d-launch-v"></output>
-        <input id="d-launch" type="range" min="2" max="20" value="9"></label>
+        <input id="d-launch" type="range" min="2" max="20" value="10"></label>
       <button type="button" id="d-throw" class="d-throw">Throw</button>
     </div>
 
@@ -134,7 +134,9 @@
         </div>
       </div>
     </div>
-    <p class="d-note">Simulated throw for illustration. Your disc measures the real thing.</p>
+    <p class="d-note">Your CaddyDot measures your real throws. This simulator is for
+      illustration purposes only, and its values are not designed to reflect real-world
+      results.</p>
   </section>
 
   <section class="block wrap">

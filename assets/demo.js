@@ -8,47 +8,62 @@
   var FT = 3.28084, MPH = 0.44704, D2R = Math.PI / 180;
 
   // ---- model
-  // A spinning plate: lift and drag from the angle of attack, and a pitching moment that the
-  // spin turns into roll (precession). The moment is nose-down while the disc is fast and its
-  // angle of attack small (the turn) and nose-up as it slows and the angle grows (the fade);
-  // more spin, less of both. Coefficients are tuned to land near typical distances for each
-  // type, not measured on any disc.
+  // A spinning disc as a rigid body. Lift, drag and a pitching moment come from the angle of
+  // attack; the spin turns the moment into a roll of the disc (precession), and the disc's
+  // attitude is carried through the flight, so the angle of attack grows on its own as the
+  // path falls away beneath it. The moment is nose-down while the disc is fast and the angle
+  // small (the turn) and nose-up as it slows and the angle grows (the fade). Turn grows with
+  // speed squared, so any disc thrown harder flies less stable.
+  //
+  // The driver's coefficients are our own, tuned so typical releases land near typical real
+  // distances and hang times. Too much lift at a flat release climbed too high and floated;
+  // too nose-down a moment turned every throw over past 60 mph. The midrange and putter are
+  // the driver with fixed offsets - more drag for a shorter carry, and a more nose-down
+  // moment, so speed overpowers them sooner - chosen, not measured.
+  var AERO = { CL0: 0.067, CLa: 2.8, CD0: 0.042, CDa: 2.3, CDmin: -1 * D2R, CM0: -0.012, CMa: 0.31 };
   var DISCS = {
-    driver:   { d: 0.211, CL0: 0.12, CLa: 0.95, CD0: 0.034, CDa: 1.2, CM0: -0.0065, CMa: 0.45 },
-    midrange: { d: 0.215, CL0: 0.15, CLa: 1.05, CD0: 0.050, CDa: 1.3, CM0: -0.005, CMa: 0.38 },
-    putter:   { d: 0.212, CL0: 0.18, CLa: 1.15, CD0: 0.066, CDa: 1.4, CM0: -0.0025, CMa: 0.32 }
+    driver:   { CD: 0,     CM: 0 },
+    midrange: { CD: 0.025, CM: -0.004 },
+    putter:   { CD: 0.05,  CM: -0.008 }
   };
   // Overstable turns less and fades harder, understable the reverse.
-  var STABILITY = { over: 0.005, neutral: 0, under: -0.005 };
+  var STABILITY = { over: 0.003, neutral: 0, under: -0.009 };
+
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function unit(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
 
   function simulate(o) {
-    var disc = DISCS[o.disc], m = 0.172, rho = 1.225, g = 9.81, dt = 0.01;
-    var r = disc.d / 2, A = Math.PI * r * r, I = 0.75 * m * r * r; // rim-heavy, so nearer a ring than a plate
-    var cm0 = disc.CM0 + STABILITY[o.stability], w = o.spin * Math.PI / 30, bmax = 80 * D2R;
-    // b is hyzer in the thrower's own sense; s is the side it pulls to: left for a right-hand
-    // backhand, mirrored by a forehand or a left hand. The same nose-up moment fades every
-    // throw toward its own side, since their spins are mirrored too.
-    var s = (o.forehand ? -1 : 1) * (o.lefty ? -1 : 1);
+    var disc = DISCS[o.disc], m = 0.172, rho = 1.225, g = 9.81, dt = 0.01, d = 0.211;
+    var S = Math.PI * d * d / 4, Iz = 0.67 * m * d * d / 4; // rim-heavy, so nearer a ring than a plate
+    var cd0 = AERO.CD0 + disc.CD, cm0 = AERO.CM0 + disc.CM + STABILITY[o.stability];
+    // s is the side a throw fades to: left for a right-hand backhand, which spins clockwise
+    // seen from above, mirrored by a forehand or a left hand, whose spins are mirrored too.
+    var s = (o.forehand ? -1 : 1) * (o.lefty ? -1 : 1), w = -s * o.spin * Math.PI / 30;
+    // world: x downrange, y left, z up. n is the disc's top-face normal: tipped back by the
+    // launch plus the nose angle, and hyzer drops the edge on the side the throw fades to.
     var th = o.launch * D2R, pitch = th + o.nose * D2R, b = o.hyzer * D2R, t = 0;
+    var n = unit([-Math.sin(pitch) * Math.cos(b), s * Math.sin(b), Math.cos(pitch) * Math.cos(b)]);
     var p = [0, 0, 1.5], v = [o.speed * Math.cos(th), 0, o.speed * Math.sin(th)];
     var pts = [];
-    while (t < 12) {
+    while (t < 15) {
       var sp = Math.hypot(v[0], v[1], v[2]);
       pts.push({ x: p[0], y: p[1], z: p[2], v: sp, t: t });
-      var u = [v[0] / sp, v[1] / sp, v[2] / sp];
-      var a = pitch - Math.asin(u[2]); // the disc holds its pitch, so the angle grows as it falls
-      var CL = disc.CL0 + disc.CLa * a, CD = disc.CD0 + disc.CDa * a * a;
-      var CM = cm0 + disc.CMa * a * Math.abs(a);
-      var up = [-u[2] * u[0], -u[2] * u[1], 1 - u[2] * u[2]], n = Math.hypot(up[0], up[1], up[2]);
-      var side = [-u[1], u[0], 0], k = Math.hypot(side[0], side[1]) || 1;
-      var q = 0.5 * rho * A * sp * sp;
-      for (var i = 0; i < 3; i++) {
-        var L = up[i] / n * Math.cos(b) + side[i] / k * Math.sin(b) * s;
-        v[i] += ((q * CL * L - q * CD * u[i]) / m - (i === 2 ? g : 0)) * dt;
-      }
+      var u = [v[0] / sp, v[1] / sp, v[2] / sp], nu = dot(n, u);
+      var a = -Math.asin(Math.max(-1, Math.min(1, nu))); // positive with the air under the disc
+      var CL = Math.max(-0.6, Math.min(1.6, AERO.CL0 + AERO.CLa * a)); // stalls past ~25°
+      var CD = cd0 + AERO.CDa * (a - AERO.CDmin) * (a - AERO.CDmin);
+      var CM = cm0 + AERO.CMa * a;
+      var lift = unit([n[0] - nu * u[0], n[1] - nu * u[1], n[2] - nu * u[2]]);
+      var q = 0.5 * rho * S * sp * sp;
+      for (var i = 0; i < 3; i++) v[i] += ((q * CL * lift[i] - q * CD * u[i]) / m - (i === 2 ? g : 0)) * dt;
       for (i = 0; i < 3; i++) p[i] += v[i] * dt;
       t += dt;
-      b = Math.max(-bmax, Math.min(bmax, b + q * disc.d * CM / (I * w) * dt));
+      // The moment acts about the axis that lifts the leading edge, e x n, e being the
+      // airflow's direction in the disc's plane; the spin turns it into a tilt of n.
+      var e = unit([u[0] - nu * n[0], u[1] - nu * n[1], u[2] - nu * n[2]]), k = cross(e, n);
+      var rate = q * d * CM / (Iz * w);
+      n = unit([n[0] + k[0] * rate * dt, n[1] + k[1] * rate * dt, n[2] + k[2] * rate * dt]);
       if (p[2] <= 0) { p[2] = 0; break; }
     }
     var flight = t, land = pts.length;
@@ -198,7 +213,7 @@
       forehand: pick.shot === 'fh',
       disc: pick.disc,
       stability: pick.stability,
-      nose: Math.round((Math.random() * 4 - 3) * 10) / 10,
+      nose: Math.round((Math.random() * 3 - 2) * 10) / 10,
       wobble: 1.5 + Math.random() * 4
     };
     run = simulate(o);
