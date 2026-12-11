@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>CaddyDot</title>
-<meta name="description" content="CaddyDot is a smart light for your disc golf discs: glow, throw stats, and help finding a lost disc.">
+<meta name="description" content="CaddyDot is a smart light for your disc golf disc: it glows after dark, measures every throw, and helps you find a disc that lands out of sight.">
 <link rel="icon" type="image/png" href="assets/app_icon.png">
+<link rel="preload" href="assets/saira-semibold-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,46 +18,134 @@
   </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <h1>A smart light for your disc.</h1>
-    <p>CaddyDot lights up your disc, records every throw, and helps you find it when it lands
-      somewhere you didn't plan. The CaddyDot app puts it all on your phone.</p>
+<main>
+  <section class="hero wrap">
+    <p class="eyebrow">Smart light for disc golf</p>
+    <h1>Light up your disc.<br>Know every throw.</h1>
+    <p class="lede">CaddyDot lives inside your disc. It glows for rounds that run past sunset,
+      measures every throw you make, and helps you track it down when it lands somewhere you
+      didn't plan. The CaddyDot app puts it all on your phone.</p>
   </section>
 
-  <section class="features" aria-label="Features">
-    <div class="feature">
-      <h2>Light it up</h2>
-      <p>Pick a color, brightness and light mode from the app, for rounds that run past
-        sunset.</p>
-    </div>
-    <div class="feature">
-      <h2>Throw stats</h2>
-      <p>Motion sensors in the disc capture each throw: spin, speed, flight time and more,
-        saved to your phone so you can see how you're improving.</p>
-    </div>
-    <div class="feature">
-      <h2>Throw distance</h2>
-      <p>The app notes where you threw from and where you picked the disc up, and works out
-        how far it went. Your phone can stay in your pocket.</p>
-    </div>
-    <div class="feature">
-      <h2>Find My Disc</h2>
-      <p>Lost it in the rough? An on-screen arrow points you toward the disc while it's in
-        range.</p>
-    </div>
-    <div class="feature">
-      <h2>Tap to return</h2>
-      <p>Add a contact card in the app and anyone who finds your disc can tap it with their
-        phone to see how to get it back to you.</p>
-    </div>
-    <div class="feature">
-      <h2>Stays up to date</h2>
-      <p>The app keeps your discs' software current wirelessly, no cables needed.</p>
+  <section class="steps wrap" aria-label="How it works">
+    <div><span>1</span><h2>Pair</h2><p>Connect your disc to the CaddyDot app.</p></div>
+    <div><span>2</span><h2>Double-tap</h2><p>Tap the disc twice to arm it. It chimes when it's ready.</p></div>
+    <div><span>3</span><h2>Throw</h2><p>Your stats land on your phone. It can stay in your pocket.</p></div>
+  </section>
+
+  <section class="block wrap">
+    <p class="eyebrow">Throw stats</p>
+    <h2>Every throw, measured.</h2>
+    <p class="lede">Motion sensors in the disc record the whole flight, from the pull to where
+      it comes to rest. Walk up, and the numbers are already on your phone.</p>
+    <ul class="stats">
+      <li><b>Spin</b>RPM off the release</li>
+      <li><b>Release speed</b>How hard you threw it</li>
+      <li><b>Flight time</b>Release to landing</li>
+      <li><b>Angles</b>Hyzer, nose and launch</li>
+      <li><b>Wobble</b>How clean the release was</li>
+      <li><b>Shot type</b>Backhand or forehand, detected</li>
+    </ul>
+    <div class="features two">
+      <div class="feature">
+        <h3>Flight path</h3>
+        <p>See each throw drawn from the disc's own sensors, colored by speed, from release
+          to where it stopped.</p>
+      </div>
+      <div class="feature">
+        <h3>Throw distance</h3>
+        <p>The app notes where you threw from and where you picked the disc up, and works out
+          how far it went. Nothing to tap.</p>
+      </div>
+      <div class="feature">
+        <h3>Track your progress</h3>
+        <p>Session averages, a saved history for every disc, and a spreadsheet export when you
+          want to dig in.</p>
+      </div>
+      <div class="feature">
+        <h3>Phone stays put</h3>
+        <p>A buzz or a short notification tells you the throw is in, with its distance, spin
+          and speed. Easy to read on a watch.</p>
+      </div>
     </div>
   </section>
 
-  <section class="privacy">
+  <section class="block wrap">
+    <p class="eyebrow">Light</p>
+    <h2>Glow on your terms.</h2>
+    <div class="features">
+      <div class="feature">
+        <h3>Any color</h3>
+        <p>Pick a color and brightness from the app, or let it run a rainbow.</p>
+      </div>
+      <div class="feature">
+        <h3>Speed mode</h3>
+        <p>The disc glows red at release and cools to blue as it slows down, so you can watch
+          your throw in color.</p>
+      </div>
+      <div class="feature">
+        <h3>FLIP!</h3>
+        <p>Can't decide who tees off? The disc flips a coin for you and lands on red or blue.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <p class="eyebrow">Find My Disc</p>
+    <h2>Lost it in the rough? Get it back.</h2>
+    <div class="features">
+      <div class="feature">
+        <h3>Follow the signal</h3>
+        <p>Start a search and watch the signal strength climb as you get closer.</p>
+      </div>
+      <div class="feature">
+        <h3>SOS mode</h3>
+        <p>Have the disc beep S-O-S so you can hear where it's hiding.</p>
+      </div>
+      <div class="feature">
+        <h3>Tap to return</h3>
+        <p>Add your contact card in the app. Anyone who finds your disc can tap it with their
+          phone to see how to get it back to you. A PIN keeps the card yours.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <p class="eyebrow">Sound</p>
+    <h2>A disc with a voice.</h2>
+    <div class="features">
+      <div class="feature">
+        <h3>Beep on demand</h3>
+        <p>Hold the beep button, slide the pitch, or open the keyboard and play a tune.</p>
+      </div>
+      <div class="feature">
+        <h3>Laser launch</h3>
+        <p>In Speed mode the disc fires off a laser sound as the throw starts.</p>
+      </div>
+      <div class="feature">
+        <h3>Know it's ready</h3>
+        <p>A chime when the disc arms and a quick note when it connects. Set the volume to
+          suit the course.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <p class="eyebrow">CaddyDot charger</p>
+    <h2>Charge, glow, find.</h2>
+    <p class="lede">The charger keeps your disc topped up, lights glow discs with its UV light,
+      and joins Find My Disc to show how far away your disc is. It's all managed from the same
+      app.</p>
+  </section>
+
+  <section class="block wrap">
+    <p class="eyebrow">Always improving</p>
+    <h2>Updates over the air.</h2>
+    <p class="lede">The app keeps your discs and charger up to date wirelessly. No cables, no
+      computer.</p>
+  </section>
+
+  <section class="privacy wrap">
     <h2>Your data stays on your phone</h2>
     <p>The CaddyDot app has no account, no ads, no analytics and no tracking, and it doesn't
       have permission to use the internet. Read the full
