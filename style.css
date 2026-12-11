@@ -85,6 +85,7 @@ h1, h2 { font-family: var(--display); font-style: italic; font-weight: 600; line
   margin-top: 24px;
 }
 @media (min-width: 640px) { .features.two { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 640px) { .feature.wide { grid-column: span 2; } }
 .feature { background: var(--panel); border-radius: 12px; padding: 20px; }
 .feature h3 { font-size: 1.05em; margin: 0 0 6px; }
 .feature h3::before { content: ""; display: inline-block; width: 10px; height: 10px;
