@@ -29,8 +29,14 @@
     midrange: { CD: 0.025, fade: 0.9, rated: 50 * MPH },
     putter:   { CD: 0.05,  fade: 0.8, rated: 40 * MPH }
   };
-  // Overstable turns less and fades harder, understable the reverse.
-  var STABILITY = { over: 0.003, neutral: 0, under: -0.009 };
+  // Stability is two numbers, as on a disc: the turn early (a nose-down moment while fast) and
+  // the fade late. Overstable turns less and fades harder, understable the reverse; with the
+  // turn alone, overstable and neutral flew the same line at ordinary speeds.
+  var STABILITY = {
+    over:    { CM: 0.006,  fade: 1.35 },
+    neutral: { CM: -0.002, fade: 0.9 },
+    under:   { CM: -0.009, fade: 0.7 }
+  };
 
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
@@ -39,7 +45,8 @@
   function simulate(o) {
     var disc = DISCS[o.disc], m = 0.172, rho = 1.225, g = 9.81, dt = 0.01, d = 0.211;
     var S = Math.PI * d * d / 4, Iz = 0.67 * m * d * d / 4; // rim-heavy, so nearer a ring than a plate
-    var cd0 = AERO.CD0 + disc.CD, cm0 = AERO.CM0 + STABILITY[o.stability], cma = AERO.CMa * disc.fade;
+    var st = STABILITY[o.stability], cd0 = AERO.CD0 + disc.CD;
+    var cm0 = AERO.CM0 + st.CM, cma = AERO.CMa * disc.fade * st.fade;
     // s is the side a throw fades to: left for a right-hand backhand, which spins clockwise
     // seen from above, mirrored by a forehand or a left hand, whose spins are mirrored too.
     var s = (o.forehand ? -1 : 1) * (o.lefty ? -1 : 1), w = -s * o.spin * Math.PI / 30;
